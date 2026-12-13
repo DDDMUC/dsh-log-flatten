@@ -1,0 +1,54 @@
+{
+  "name": "dsh-log-flatten",
+  "version": "0.1.0",
+  "description": "Fold the residue that editing plugins leave in DeepSeek Harness session logs: edit carriers are pasted back over the rows they replaced, rerun/delete carriers and the rows they shadow are dropped, reply patches are written back into the target blocks, and the whole log is rebuilt as if it had always read that way. Not compaction and not window trimming: this removes historical bookkeeping, never conversation the model still reads.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "log",
+    "flatten",
+    "fold",
+    "carrier",
+    "surface-replace",
+    "edit-turn",
+    "rerun-turn",
+    "delete-turn"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DDDMUC/dsh-log-flatten.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "sync:vendor": "node scripts/sync-vendor.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.1.6-alpha.2"
+    },
+    "client": {
+      "platform": "web"
+    }
+  }
+}

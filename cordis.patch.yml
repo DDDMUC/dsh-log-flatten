@@ -1,0 +1,33 @@
+# dsh-log-flatten bundle patch: inserts the plugin row into the profile roster.
+#
+# The node half scans the session root once at startup — the only window in which
+# a session is not yet held by the host — and folds the logs that still carry
+# edit / rerun / delete residue. It also answers a status route and an on-demand
+# run route.
+#
+# The `config:` block below is the row's INITIAL value. Whatever the settings card
+# writes lives in ~/.dsh/dsh-log-flatten/config.json and wins over this block on
+# the next load, so editing here is how a fresh install is configured while the
+# card is how a running one is changed.
+#
+#   enabled        master switch
+#   scanOnBoot     scan once when the host starts (the only unheld window)
+#   dryRun         report only, write nothing
+#   backupKeep     how many <log>.precompact-* backups to keep (0 = keep all)
+#   minBytes       do not even read logs smaller than this (0 = no gate; folding
+#                  is residue cleanup, so size is not the right proxy)
+#   requireModelUnchanged  refuse a fold that would change what the model reads.
+#                  Keep this on: a fold that adds or drops a visible message is
+#                  not a fold. Turn it off only if you would rather have the
+#                  residue gone than the view untouched.
+#   sessionsRoot   where the logs live
+- insert:
+    - id: dsh-log-flatten
+      name: 'dsh-log-flatten'
+      config:
+        enabled: true
+        scanOnBoot: true
+        dryRun: false
+        backupKeep: 2
+        minBytes: 0
+        requireModelUnchanged: true
