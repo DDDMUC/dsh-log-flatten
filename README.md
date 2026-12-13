@@ -45,7 +45,7 @@
 | `dryRun` | `false` | 只报告不落盘 |
 | `backupKeep` | `2` | 每份日志保留几份 `<日志>.precompact-*` 备份（`0` = 全留） |
 | `minBytes` | `0` | 低于这个体积的日志连读都不读（`0` = 不设门槛；折叠是清痕迹，体积不是好代理） |
-| `requireModelUnchanged` | `true` | 视图会变就拒绝写入。关掉等于承认"宁可让模型多读几条也要把痕迹清掉" |
+| `requireModelUnchanged` | `true` | 视图会变就拒绝写入。关掉等于承认"宁可让模型多读几条也要把痕迹清掉"。**注意这条判定用的口径**：它靠 `lib/vendor` 里那份 `foldSurface`（与宿主 `deriveMessages()` 同源但不等同 —— 当前宿主的 `dsh-session` 并不导出 `Session` / `deriveMessages`），所以它可能比宿主保守 |
 | `sessionsRoot` | `~/.dsh/sessions` | 会话根目录 |
 
 ## 路由（仅本机）
@@ -69,7 +69,8 @@ mv session.v4.jsonl.zstd.precompact-<时间戳> session.v4.jsonl.zstd
 ## 已知边界
 
 - **折叠不可逆**（除备份之外）。它的语义就是"把这些行当成从来没存在过"。
-- **有被压缩摘要遮蔽的目标轮次时，折叠会被拒绝**。`rebuildSurface` 为了不让 `/goal` 坏掉，必须把那些轮次并回可见表面；而重建后的日志没有 replace 记录，它们就成了模型读得到的新消息。这类日志一律拒绝，宁可留着痕迹 —— 除非把 `requireModelUnchanged` 关掉。
+- **有被压缩摘要遮蔽的目标轮次时，折叠默认会被拒绝**。`rebuildSurface` 为了不让 `/goal` 坏掉，必须把那些轮次并回可见表面；而重建后的日志没有 replace 记录，它们就成了表面上的普通消息。按 vendor 口径这会"多读几条"，所以默认拒绝。
+  **这条判定不是权威的**：它用的是 `lib/vendor` 里那份 `foldSurface`，而当前宿主的 `dsh-session` 既不导出 `Session` 也不导出 `deriveMessages`，没法拿真实口径比对。实测 4 份带痕迹的真实日志，关掉这条保护后 4/4 都能折成功且过全部宿主校验 —— 所以是否要让它们默认折掉，是个需要你拍板的取舍，不是代码能替你决定的。
 - **只改日志**：折叠后对话区里那些"被改过"的痕迹也没了（这正是它的目的）。
 - **被宿主持有的会话一律跳过**，所以"启动时没被打开的"才会被折。
 
