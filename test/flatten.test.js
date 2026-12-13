@@ -166,3 +166,32 @@ test('折完的 seq 是连续的', () => {
     assert.equal(seqs[index], index, `seq at index ${index} must be ${index}`)
   }
 })
+
+test('表面只能有一条 system/message —— 多条时取最后一条带正文的', () => {
+  // 宿主规定表面第一个节点是受保护的 system/message，之后再有追加就拒收整份日志。
+  // 原日志的可见表面里可能不止一条（一条被压缩替换掉、另一条补上来），全推会非法。
+  const sys = (seq, text) => onSurface(seq, 'system/message', { message: { role: 'system', content: [{ type: 'text', text }] } })
+  const events = [
+    sys(1, '旧提示词'),
+    sys(2, '新提示词'),
+    userMessage(3, '你好'),
+    silentCarrier(4, 'plugin:dsh-rerun-turn', [3]),
+  ]
+  const result = flattenHistory(events)
+  const systems = result.events.filter((event) => event.type === 'system/message')
+  assert.equal(systems.length, 1, 'one system head only')
+  assert.equal(systems[0].data.message.content[0].text, '新提示词', 'the last one with text wins')
+})
+
+test('折叠后第一个表面节点是受保护的 system/message', () => {
+  const sys = (seq, text) => onSurface(seq, 'system/message', { message: { role: 'system', content: [{ type: 'text', text }] } })
+  const events = [
+    sys(1, '提示词'),
+    userMessage(2, '问题'),
+    silentCarrier(3, 'plugin:dsh-delete-turn', [2]),
+  ]
+  const result = flattenHistory(events)
+  const firstSurface = result.events.find((event) => event.surfaceOp === 'append' && event.type !== 'turn/start' && event.type !== 'step/start')
+  assert.ok(firstSurface, 'there is a surface stack')
+  assert.equal(firstSurface.type, 'system/message', 'the surface opens on the system prompt')
+})
