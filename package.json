@@ -1,6 +1,6 @@
 {
   "name": "dsh-log-flatten",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Fold the residue that editing plugins leave in DeepSeek Harness session logs: edit carriers are pasted back over the rows they replaced, rerun/delete carriers and the rows they shadow are dropped, reply patches are written back into the target blocks, and the whole log is rebuilt as if it had always read that way. Not compaction and not window trimming: this removes historical bookkeeping, never conversation the model still reads.",
   "type": "module",
   "main": "lib/index.js",
